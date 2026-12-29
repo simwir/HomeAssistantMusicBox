@@ -1,30 +1,21 @@
 package dk.simwir.musicbox.reader;
 
+import java.util.concurrent.atomic.AtomicReference;
+
 public class DataTransfer<T> {
-    private T data = null;
-    private final Object mutex = new Object();
+    private final AtomicReference<T> data = new AtomicReference<>(null);
 
     public synchronized T get() throws InterruptedException {
-        T value;
-        synchronized (mutex) {
-            value = data;
-        }
+        T value = data.getAndSet(null);
         while (value == null) {
             wait();
-            synchronized (mutex) {
-                value = data;
-                if (value != null) {
-                    data = null;
-                }
-            }
+            value = data.getAndSet(null);
         }
         return value;
     }
 
     public synchronized void set(T value) {
-        synchronized (mutex) {
-            data = value;
-        }
+        data.set(value);
         notifyAll();
     }
 }
