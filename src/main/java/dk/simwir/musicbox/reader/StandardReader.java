@@ -1,6 +1,8 @@
 package dk.simwir.musicbox.reader;
 
+import dk.simwir.musicbox.logging.LogFormatter;
 import dk.simwir.musicbox.logging.LogUtil;
+import dk.simwir.musicbox.logging.Packet;
 
 import java.util.Scanner;
 import java.util.logging.Logger;
@@ -11,11 +13,14 @@ public class StandardReader implements IdReader {
     private static final Logger logger = LogUtil.getLogger("reader.StandardReader");
 
     @Override
-    public Id read() {
+    public Packet<Id> read() {
         logger.entering("StandardReader", "read");
         System.out.print("Input>");
         String input = scanner.nextLine();
-        logger.info(() -> String.format("Input: %s", input));
-        return new Id(input);
+        Packet<Id> packet = new Packet<>(new Id(input));
+        try (var _ = LogFormatter.open(packet.correlationId())) {
+            logger.info(() -> String.format("Input: %s", input));
+            return packet;
+        }
     }
 }

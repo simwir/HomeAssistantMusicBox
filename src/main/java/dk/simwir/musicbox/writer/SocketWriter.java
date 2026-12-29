@@ -1,6 +1,8 @@
 package dk.simwir.musicbox.writer;
 
+import dk.simwir.musicbox.logging.LogFormatter;
 import dk.simwir.musicbox.logging.LogUtil;
+import dk.simwir.musicbox.logging.Packet;
 import dk.simwir.musicbox.reader.Id;
 import dk.simwir.musicbox.reader.IdReader;
 
@@ -30,8 +32,11 @@ public class SocketWriter extends Thread implements AutoCloseable{
         try (Socket socket = new Socket(inetAddress, port)) {
             PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
             while (running && !socket.isClosed() && !Thread.interrupted()) {
-                Id message = idReader.read();
-                out.println(message.id());
+                Packet<Id> message = idReader.read();
+                try (var _ = LogFormatter.open(message.correlationId())) {
+                    logger.finer(() -> String.format("Writing id: %s", message.payload().id()));
+                    out.println(message.payload().id());
+                }
             }
         } catch (IOException e) {
             logger.log(Level.SEVERE, "Unhandled IOException in SocketWriter", e);

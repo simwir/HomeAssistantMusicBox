@@ -6,7 +6,7 @@
 
     <groupId>dk.simwir</groupId>
     <artifactId>home-assistant-music-box</artifactId>
-    <version>0.1.2</version>
+    <version>0.1.3</version>
     <name>Home Assistant music box</name>
 
     <properties>

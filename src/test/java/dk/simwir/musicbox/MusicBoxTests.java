@@ -4,6 +4,7 @@ import dk.simwir.musicbox.action.ActionService;
 import dk.simwir.musicbox.exceptions.JsonBodyException;
 import dk.simwir.musicbox.exceptions.PlaybackException;
 import dk.simwir.musicbox.exceptions.SocketReaderException;
+import dk.simwir.musicbox.logging.Packet;
 import dk.simwir.musicbox.playback.PlaybackService;
 import dk.simwir.musicbox.reader.Id;
 import dk.simwir.musicbox.reader.IdReader;
@@ -42,7 +43,7 @@ class MusicBoxTests {
     @ParameterizedTest
     @MethodSource("exceptionsProvider")
     void testUnhandledExceptions(Exception exception) throws InterruptedException, PlaybackException {
-        when(mockIdReader.read()).thenReturn(mockId);
+        when(mockIdReader.read()).thenReturn(new Packet<>(mockId));
         when(mockActionService.getAction(any())).thenThrow(exception);
 
         Thread thread = new Thread(musicBox);
