@@ -2,6 +2,7 @@ package dk.simwir.musicbox;
 
 import dk.simwir.musicbox.action.ActionFactory;
 import dk.simwir.musicbox.homeassistant.HomeAssistantClientImpl;
+import dk.simwir.musicbox.logging.LogFormatter;
 import dk.simwir.musicbox.logging.LogUtil;
 import dk.simwir.musicbox.playback.HomeAssistantPlaybackDevice;
 import dk.simwir.musicbox.playback.PlaybackServiceImpl;
@@ -30,6 +31,7 @@ public class Main {
 
     void main(String[] args) throws IOException, ParseException, InterruptedException {
         LogUtil.setLevel(Level.FINEST);
+        LogFormatter.install();
         ArgumentParser.Arguments arguments = ArgumentParser.parseArgs(args);
         try (SocketWriter socketWriter = new SocketWriter(new StandardReader(), InetAddress.getLoopbackAddress(), arguments.port());
              SocketReader socketReader = new SocketReader(arguments.port())) {

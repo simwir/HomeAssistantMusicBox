@@ -1,8 +1,9 @@
 package dk.simwir.musicbox;
 
 import dk.simwir.musicbox.action.Action;
-import dk.simwir.musicbox.exceptions.PlaybackException;
+import dk.simwir.musicbox.logging.LogFormatter;
 import dk.simwir.musicbox.logging.LogUtil;
+import dk.simwir.musicbox.logging.Packet;
 import dk.simwir.musicbox.reader.IdReader;
 import dk.simwir.musicbox.action.ActionService;
 import dk.simwir.musicbox.playback.PlaybackService;
@@ -33,10 +34,12 @@ public class MusicBox implements Runnable {
         logger.info("Music box started");
         while (!Thread.interrupted()) {
             try {
-                Id id = idReader.read();
-                Optional<Action> action = actionService.getAction(id);
-                if (action.isEmpty()) continue;
-                playbackService.execute(action.get());
+                Packet<Id> id = idReader.read();
+                try (var _ = LogFormatter.open(id.correlationId())) {
+                    Optional<Action> action = actionService.getAction(id.payload());
+                    if (action.isEmpty()) continue;
+                    playbackService.execute(action.get());
+                }
             } catch (InterruptedException e) {
                 logger.log(Level.SEVERE, e, () -> "Thread interrupted.");
                 Thread.currentThread().interrupt();

@@ -1,5 +1,7 @@
 package dk.simwir.musicbox.reader;
 
+import dk.simwir.musicbox.logging.Packet;
+
 public interface IdReader {
-    Id read() throws InterruptedException;
+    Packet<Id> read() throws InterruptedException;
 }
